@@ -1,0 +1,88 @@
+/* Optimizaciones de rendimiento y limpieza para X (Twitter) */
+
+html.wlo-x-lite *,
+html.wlo-x-lite *::before,
+html.wlo-x-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+html.wlo-x-lite [data-testid="cellInnerDiv"],
+html.wlo-x-lite article[data-testid="tweet"] {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 320px;
+}
+
+/* Ocultar columna derecha de bloatware, centrar timeline y ocultar dock flotante (Grok/Chat) */
+html.wlo-x-clean aside,
+html.wlo-x-clean [data-slot="xds-dock-item"],
+html.wlo-x-clean [data-slot="xds-dock-window"],
+html.wlo-x-clean button[aria-label="Expandir Grok"],
+html.wlo-x-clean button[aria-label="Chat"],
+html.wlo-x-clean [data-testid="GrokDrawer"],
+html.wlo-x-clean [data-testid="DMDrawer"],
+html.wlo-x-clean [data-testid="chat-drawer-root"],
+html.wlo-x-clean div:has(> main) > div:not(main) {
+  display: none !important;
+}
+
+@media (min-width: 700px) {
+  html.wlo-x-clean div:has(> main) {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+  }
+
+  html.wlo-x-clean div:has(> main) > main {
+    width: min(100%, 720px) !important;
+    max-width: 720px !important;
+    margin: 0 auto !important;
+  }
+}
+
+/* En /home, ocultar pestañas extra fijadas (NFL, NBA, etc.) dejando Para ti y Siguiendo */
+html.wlo-x-clean.wlo-x-home main [role="tablist"] > [role="tab"]:nth-child(n+3),
+html.wlo-x-clean.wlo-x-home main [role="tablist"] > div[role="presentation"]:nth-child(n+3) {
+  display: none !important;
+}
+
+/* Auto-ocultar barra lateral izquierda en escritorio */
+@media (min-width: 700px) {
+  html.wlo-x-clean header:has(a[href="/home"]) {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
+    width: 14px !important;
+    min-width: 14px !important;
+    overflow: hidden !important;
+    opacity: 0.18 !important;
+    border-right: 2px solid #34d399 !important;
+    background-color: #000 !important;
+  }
+
+  html.wlo-x-clean header:has(a[href="/home"]) > div {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  html.wlo-x-clean header:has(a[href="/home"]):hover,
+  html.wlo-x-clean header:has(a[href="/home"]):focus-within {
+    width: auto !important;
+    min-width: 220px !important;
+    overflow-y: auto !important;
+    opacity: 1 !important;
+    border-right: 1px solid #2f3336 !important;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.7) !important;
+  }
+
+  html.wlo-x-clean header:has(a[href="/home"]):hover > div,
+  html.wlo-x-clean header:has(a[href="/home"]):focus-within > div {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}

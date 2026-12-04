@@ -1,0 +1,102 @@
+{
+  "manifest_version": 3,
+  "name": "Web Lite Optimizer",
+  "version": "0.1.0",
+  "author": "Kenny Waddell",
+  "homepage_url": "https://github.com/KennyWaddell/",
+  "description": "Suite modular ultraligera para mejorar el rendimiento de aplicaciones web pesadas en equipos con pocos recursos.",
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "webNavigation",
+    "downloads"
+  ],
+  "host_permissions": [
+    "*://*.reddit.com/*",
+    "*://*.x.com/*",
+    "*://*.twitter.com/*",
+    "*://*.pinterest.com/*",
+    "*://*.discord.com/*",
+    "*://*.facebook.com/*",
+    "*://*.instagram.com/*",
+    "*://*.tiktok.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "reddit_redirect",
+        "enabled": true,
+        "path": "rules/reddit-redirect.json"
+      }
+    ]
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.reddit.com/*", "https://reddit.com/*"],
+      "js": ["platforms/reddit/reddit-fallback.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://old.reddit.com/*"],
+      "css": ["platforms/reddit/reddit-dark.css"],
+      "js": ["platforms/reddit/reddit.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.x.com/*", "*://*.twitter.com/*"],
+      "css": ["platforms/x/x.css"],
+      "js": ["platforms/shared/media-guard.js", "platforms/x/x.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.pinterest.com/*"],
+      "css": ["platforms/pinterest/pinterest.css"],
+      "js": ["platforms/shared/media-guard.js", "platforms/pinterest/pinterest.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.discord.com/*"],
+      "css": ["platforms/discord/discord.css"],
+      "js": ["platforms/shared/media-guard.js", "platforms/discord/discord.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.facebook.com/*"],
+      "css": ["platforms/facebook/fb.css"],
+      "js": ["platforms/shared/media-guard.js", "platforms/facebook/fb.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.instagram.com/*"],
+      "css": ["platforms/instagram/ig.css"],
+      "js": ["platforms/shared/media-guard.js", "platforms/instagram/ig.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.tiktok.com/*"],
+      "css": ["platforms/tiktok/tiktok.css"],
+      "js": ["platforms/shared/media-guard.js", "platforms/tiktok/tiktok.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Web Lite Optimizer",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none';"
+  }
+}

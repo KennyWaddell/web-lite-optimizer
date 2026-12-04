@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Lite Optimizer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="title-row">
+        <h1>Web Lite Optimizer</h1>
+        <span class="version-tag">v0.1.0</span>
+      </div>
+      <p class="subtitle">Modo ligero para equipos con recursos limitados</p>
+    </header>
+
+    <section class="card" aria-labelledby="reddit-heading">
+      <h2 id="reddit-heading" class="card-title">Reddit</h2>
+
+      <label class="toggle-row" for="toggle-reddit-redirect">
+        <span class="toggle-info">
+          <span class="toggle-label">Redirigir a old.reddit.com</span>
+          <span class="toggle-desc">Evita cargar la interfaz pesada</span>
+        </span>
+        <input type="checkbox" id="toggle-reddit-redirect">
+      </label>
+
+      <label class="toggle-row" for="toggle-reddit-dark">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo oscuro ligero</span>
+          <span class="toggle-desc">CSS puro en old.reddit.com</span>
+        </span>
+        <input type="checkbox" id="toggle-reddit-dark">
+      </label>
+
+      <label class="toggle-row" for="toggle-reddit-copy">
+        <span class="toggle-info">
+          <span class="toggle-label">Botón "Copiar www"</span>
+          <span class="toggle-desc">Comparte enlaces sin prefijo old.</span>
+        </span>
+        <input type="checkbox" id="toggle-reddit-copy">
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="x-heading">
+      <h2 id="x-heading" class="card-title">X (Twitter)</h2>
+
+      <label class="toggle-row" for="toggle-x-lite">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo rendimiento (sin blur)</span>
+          <span class="toggle-desc">Quita animaciones y optimiza scroll</span>
+        </span>
+        <input type="checkbox" id="toggle-x-lite">
+      </label>
+
+      <label class="toggle-row" for="toggle-x-clean">
+        <span class="toggle-info">
+          <span class="toggle-label">Limpiar UI y auto-ocultar menú</span>
+          <span class="toggle-desc">Oculta Premium, tendencias y Grok</span>
+        </span>
+        <input type="checkbox" id="toggle-x-clean">
+      </label>
+
+      <label class="toggle-row" for="toggle-x-video">
+        <span class="toggle-info">
+          <span class="toggle-label">Pausar vídeos fuera de vista</span>
+          <span class="toggle-desc">Reduce uso de CPU/GPU al scrollear</span>
+        </span>
+        <input type="checkbox" id="toggle-x-video">
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="pinterest-heading">
+      <h2 id="pinterest-heading" class="card-title">Pinterest</h2>
+
+      <label class="toggle-row" for="toggle-pinterest-lite">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo rendimiento (lazy + sin blur)</span>
+          <span class="toggle-desc">Carga diferida de pines y menos GPU</span>
+        </span>
+        <input type="checkbox" id="toggle-pinterest-lite">
+      </label>
+
+      <label class="toggle-row" for="toggle-pinterest-dark">
+        <span class="toggle-info">
+          <span class="toggle-label">Fondo oscuro</span>
+          <span class="toggle-desc">Tema oscuro ligero sin invertir fotos</span>
+        </span>
+        <input type="checkbox" id="toggle-pinterest-dark">
+      </label>
+
+      <label class="toggle-row" for="toggle-pinterest-video">
+        <span class="toggle-info">
+          <span class="toggle-label">Bloquear autoplay de vídeos</span>
+          <span class="toggle-desc">Reproduce solo al hacer clic</span>
+        </span>
+        <input type="checkbox" id="toggle-pinterest-video">
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="discord-heading">
+      <h2 id="discord-heading" class="card-title">Discord Web</h2>
+
+      <label class="toggle-row" for="toggle-discord-lite">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo rendimiento (sin blur)</span>
+          <span class="toggle-desc">Quita animaciones y optimiza mensajes</span>
+        </span>
+        <input type="checkbox" id="toggle-discord-lite">
+      </label>
+
+      <label class="toggle-row" for="toggle-discord-clean">
+        <span class="toggle-info">
+          <span class="toggle-label">Ocultar Nitro y decoraciones</span>
+          <span class="toggle-desc">Quita tienda, misiones y efectos pesados</span>
+        </span>
+        <input type="checkbox" id="toggle-discord-clean">
+      </label>
+
+      <label class="toggle-row" for="toggle-discord-video">
+        <span class="toggle-info">
+          <span class="toggle-label">Bloquear autoplay de vídeos</span>
+          <span class="toggle-desc">Pausa GIFs/vídeos hasta hacer clic</span>
+        </span>
+        <input type="checkbox" id="toggle-discord-video">
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="fb-heading">
+      <h2 id="fb-heading" class="card-title">Facebook</h2>
+
+      <label class="toggle-row" for="toggle-fb-lite">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo rendimiento (sin blur)</span>
+          <span class="toggle-desc">Quita animaciones y optimiza feed</span>
+        </span>
+        <input type="checkbox" id="toggle-fb-lite">
+      </label>
+
+      <label class="toggle-row" for="toggle-fb-clean">
+        <span class="toggle-info">
+          <span class="toggle-label">Ocultar bloatware e Historias</span>
+          <span class="toggle-desc">Quita barras laterales y carrusel</span>
+        </span>
+        <input type="checkbox" id="toggle-fb-clean">
+      </label>
+
+      <label class="toggle-row" for="toggle-fb-video">
+        <span class="toggle-info">
+          <span class="toggle-label">Bloquear autoplay de vídeos</span>
+          <span class="toggle-desc">Reproduce solo al hacer clic</span>
+        </span>
+        <input type="checkbox" id="toggle-fb-video">
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="ig-heading">
+      <h2 id="ig-heading" class="card-title">Instagram</h2>
+
+      <label class="toggle-row" for="toggle-ig-lite">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo rendimiento (sin blur)</span>
+          <span class="toggle-desc">Quita animaciones y optimiza feed</span>
+        </span>
+        <input type="checkbox" id="toggle-ig-lite">
+      </label>
+
+      <label class="toggle-row" for="toggle-ig-clean">
+        <span class="toggle-info">
+          <span class="toggle-label">Ocultar Sugerencias</span>
+          <span class="toggle-desc">Quita el panel de cuentas sugeridas</span>
+        </span>
+        <input type="checkbox" id="toggle-ig-clean">
+      </label>
+
+      <label class="toggle-row" for="toggle-ig-video">
+        <span class="toggle-info">
+          <span class="toggle-label">Bloquear autoplay de vídeos</span>
+          <span class="toggle-desc">Reproduce solo al hacer clic</span>
+        </span>
+        <input type="checkbox" id="toggle-ig-video">
+      </label>
+    </section>
+
+    <section class="card" aria-labelledby="tiktok-heading">
+      <h2 id="tiktok-heading" class="card-title">TikTok</h2>
+
+      <label class="toggle-row" for="toggle-tiktok-lite">
+        <span class="toggle-info">
+          <span class="toggle-label">Modo rendimiento (sin blur)</span>
+          <span class="toggle-desc">Quita animaciones y optimiza feed</span>
+        </span>
+        <input type="checkbox" id="toggle-tiktok-lite">
+      </label>
+
+      <label class="toggle-row" for="toggle-tiktok-clean">
+        <span class="toggle-info">
+          <span class="toggle-label">Ocultar Live, Drama y Monedas</span>
+          <span class="toggle-desc">Limpia secciones promocionales</span>
+        </span>
+        <input type="checkbox" id="toggle-tiktok-clean">
+      </label>
+
+      <label class="toggle-row" for="toggle-tiktok-video">
+        <span class="toggle-info">
+          <span class="toggle-label">Bloquear autoplay de vídeos</span>
+          <span class="toggle-desc">Reproduce solo al hacer clic</span>
+        </span>
+        <input type="checkbox" id="toggle-tiktok-video">
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span id="status-msg" class="status-msg" aria-live="polite"></span>
+      <span class="license-note">GPLv3 · Suite completa (7/7)</span>
+    </footer>
+  </main>
+
+  <script src="popup.js" defer></script>
+</body>
+</html>

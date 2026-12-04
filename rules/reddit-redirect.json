@@ -1,0 +1,158 @@
+[
+  {
+    "id": 1,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/login",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/register",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/account",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/oauth",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/media",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/gallery",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/poll",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/chat",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/appeals",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 10,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/settings",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 11,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/submit",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 12,
+    "priority": 2,
+    "action": { "type": "allow" },
+    "condition": {
+      "urlFilter": "||reddit.com/r/*/s/",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 100,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "scheme": "https",
+          "host": "old.reddit.com"
+        }
+      }
+    },
+    "condition": {
+      "urlFilter": "|https://www.reddit.com^",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 101,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "scheme": "https",
+          "host": "old.reddit.com"
+        }
+      }
+    },
+    "condition": {
+      "urlFilter": "|https://reddit.com^",
+      "excludedRequestDomains": ["old.reddit.com"],
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]

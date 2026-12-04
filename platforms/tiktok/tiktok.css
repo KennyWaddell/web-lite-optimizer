@@ -1,0 +1,30 @@
+/* Optimizaciones de rendimiento y limpieza para TikTok Web */
+
+html.wlo-tiktok-lite *,
+html.wlo-tiktok-lite *::before,
+html.wlo-tiktok-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  box-shadow: none !important;
+  will-change: auto !important;
+}
+
+html.wlo-tiktok-lite [data-e2e="explore-item"],
+html.wlo-tiktok-lite [data-e2e="explore-item-list"] > div,
+html.wlo-tiktok-lite [data-e2e="recommend-list-item-container"] {
+  contain: layout style;
+}
+
+html.wlo-tiktok-lite canvas {
+  image-rendering: optimizeSpeed;
+}
+
+/* Ocultar secciones promocionales de Live, Short Drama y Monedas */
+html.wlo-tiktok-clean [data-e2e="nav-live"],
+html.wlo-tiktok-clean [data-e2e="nav-short-drama"],
+html.wlo-tiktok-clean [data-e2e="side-nav-utilities-get-coin"] {
+  display: none !important;
+}

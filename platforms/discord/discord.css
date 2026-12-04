@@ -1,0 +1,28 @@
+/* Optimizaciones de rendimiento y limpieza para Discord Web */
+
+html.wlo-discord-lite *,
+html.wlo-discord-lite *::before,
+html.wlo-discord-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  box-shadow: none !important;
+  will-change: auto !important;
+}
+
+html.wlo-discord-lite li[id^="chat-messages-"],
+html.wlo-discord-lite [data-list-item-id^="chat-messages___"] {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 72px;
+}
+
+/* Ocultar ruido promocional (Nitro, Tienda, Misiones) y decoraciones pesadas */
+html.wlo-discord-clean a[href="/store"],
+html.wlo-discord-clean a[href="/shop"],
+html.wlo-discord-clean a[href="/quest-home"],
+html.wlo-discord-clean img[src*="avatar-decoration"],
+html.wlo-discord-clean img[src*="profile-effects"] {
+  display: none !important;
+}

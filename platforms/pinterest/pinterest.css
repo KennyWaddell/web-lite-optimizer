@@ -1,0 +1,134 @@
+/* Optimizaciones de rendimiento y modo oscuro ligero para Pinterest */
+
+html.wlo-pinterest-lite *,
+html.wlo-pinterest-lite *::before,
+html.wlo-pinterest-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  box-shadow: none !important;
+  will-change: auto !important;
+}
+
+/* Aislar pintado de pines sin romper el cálculo de altura del masonry */
+html.wlo-pinterest-lite [data-test-id="pin"],
+html.wlo-pinterest-lite [data-grid-item="true"] {
+  contain: layout style paint;
+}
+
+/* Modo oscuro ligero (sin invertir imágenes ni vídeos) */
+html.wlo-pinterest-dark {
+  color-scheme: dark;
+}
+
+html.wlo-pinterest-dark,
+html.wlo-pinterest-dark body,
+html.wlo-pinterest-dark #__PWS_ROOT__,
+html.wlo-pinterest-dark [role="main"],
+html.wlo-pinterest-dark main {
+  background-color: #111317 !important;
+  color: #e6edf3 !important;
+}
+
+html.wlo-pinterest-dark nav,
+html.wlo-pinterest-dark nav > div,
+html.wlo-pinterest-dark [data-test-id="header-background"],
+html.wlo-pinterest-dark [data-test-id="header"],
+html.wlo-pinterest-dark [data-test-id="header-Header"],
+html.wlo-pinterest-dark [data-test-id="closeup-container"],
+html.wlo-pinterest-dark [data-test-id="closeup-layout"],
+html.wlo-pinterest-dark [data-test-id="closeup-body"],
+html.wlo-pinterest-dark [data-test-id="closeup-body-style"],
+html.wlo-pinterest-dark [data-test-id="closeup-body-sticky-content"],
+html.wlo-pinterest-dark [data-test-id="inline-comment-composer-container"],
+html.wlo-pinterest-dark #mweb-comment-editor-container,
+html.wlo-pinterest-dark [role="navigation"],
+html.wlo-pinterest-dark [role="dialog"],
+html.wlo-pinterest-dark [role="menu"],
+html.wlo-pinterest-dark [role="listbox"],
+html.wlo-pinterest-dark [role="tablist"],
+html.wlo-pinterest-dark [role="tablist"] > div,
+html.wlo-pinterest-dark [role="tab"],
+html.wlo-pinterest-dark [role="tab"] div,
+html.wlo-pinterest-dark div:has(> [role="tablist"]),
+html.wlo-pinterest-dark div:has(> div > [role="tablist"]) {
+  background-color: #16191f !important;
+  color: #e6edf3 !important;
+  border-color: #2d333b !important;
+}
+
+html.wlo-pinterest-dark [data-test-id="closeup-action-items"] button,
+html.wlo-pinterest-dark [data-test-id="closeup-action-items"] button div,
+html.wlo-pinterest-dark [data-test-id="closeup-action-items"] [role="button"],
+html.wlo-pinterest-dark [data-test-id="closeup-body-style"] [data-test-id="closeup-action-bar-button"] button,
+html.wlo-pinterest-dark [data-test-id="back-icon-button"],
+html.wlo-pinterest-dark [data-test-id="back-icon-button"] div,
+html.wlo-pinterest-dark [data-test-id="closeup-container"] button[aria-label="Volver"],
+html.wlo-pinterest-dark [data-test-id="closeup-container"] button[aria-label="Back"] {
+  background-color: #202631 !important;
+  color: #e6edf3 !important;
+}
+
+html.wlo-pinterest-dark [data-test-id="back-icon-button"] svg,
+html.wlo-pinterest-dark [data-test-id="closeup-action-items"] svg {
+  color: #e6edf3 !important;
+}
+
+html.wlo-pinterest-dark [data-test-id="closeup-body-style"] [role="button"],
+html.wlo-pinterest-dark [data-test-id="closeup-body-sticky-content"] button {
+  color: #e6edf3 !important;
+}
+
+html.wlo-pinterest-dark [data-test-id="search-box-container"],
+html.wlo-pinterest-dark [data-test-id="search-box-container"] div,
+html.wlo-pinterest-dark [data-test-id="search-box-container"] button,
+html.wlo-pinterest-dark [data-test-id="search-box-input"],
+html.wlo-pinterest-dark input,
+html.wlo-pinterest-dark textarea {
+  background-color: #202631 !important;
+  color: #e6edf3 !important;
+  border-color: #2d333b !important;
+}
+
+html.wlo-pinterest-dark nav svg,
+html.wlo-pinterest-dark [data-test-id="header"] svg,
+html.wlo-pinterest-dark [data-test-id="search-box-container"] svg,
+html.wlo-pinterest-dark [data-test-id="closeup-body-sticky-content"] svg {
+  color: #e6edf3 !important;
+}
+
+html.wlo-pinterest-dark h1,
+html.wlo-pinterest-dark h2,
+html.wlo-pinterest-dark h3,
+html.wlo-pinterest-dark p,
+html.wlo-pinterest-dark span,
+html.wlo-pinterest-dark a {
+  color: #d7dadc;
+}
+
+/* Botón rápido de descarga de imagen */
+.wlo-pin-dl-btn {
+  background-color: #202631 !important;
+  color: #34d399 !important;
+  border: 1px solid #34d399 !important;
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.wlo-pin-dl-btn:hover {
+  background-color: #2d3748 !important;
+}
+
+.wlo-pin-dl-floating {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 50;
+}

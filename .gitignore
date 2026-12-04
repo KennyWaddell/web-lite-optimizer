@@ -1,0 +1,22 @@
+# Archivos del sistema, secretos y temporales
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.env
+.env.*
+*.key
+cookies.txt
+
+# Empaquetados de extensión
+*.zip
+*.crx
+*.pem
+
+# Caché generada por Chromium/Brave al cargar la extensión
+_metadata/
+
+# Editores / IDEs
+.vscode/
+.idea/

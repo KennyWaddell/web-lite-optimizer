@@ -1,0 +1,33 @@
+/* Optimizaciones de rendimiento y limpieza para Facebook Web */
+
+html.wlo-fb-lite *,
+html.wlo-fb-lite *::before,
+html.wlo-fb-lite *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  box-shadow: none !important;
+  will-change: auto !important;
+}
+
+html.wlo-fb-lite [role="article"] {
+  contain: layout style;
+}
+
+/* Ocultar barra lateral izquierda (Accesos directos), barra derecha, Historias y carruseles */
+html.wlo-fb-clean [role="navigation"][aria-label="Accesos directos"],
+html.wlo-fb-clean [role="navigation"][aria-label="Shortcuts"],
+html.wlo-fb-clean [role="complementary"],
+html.wlo-fb-clean [aria-label="Historias"],
+html.wlo-fb-clean [aria-label="Stories"],
+html.wlo-fb-clean [data-pagelet="Stories"],
+html.wlo-fb-clean .wlo-fb-hidden-card {
+  display: none !important;
+}
+
+html.wlo-fb-clean [role="main"] {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
