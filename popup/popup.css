@@ -55,6 +55,21 @@ h1 {
   color: #9ba3ab;
 }
 
+.credits-row {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #8b949e;
+}
+
+.credits-row a {
+  color: #34d399;
+  text-decoration: none;
+}
+
+.credits-row a:hover {
+  text-decoration: underline;
+}
+
 .card {
   background-color: #202631;
   border: 1px solid #2d3748;

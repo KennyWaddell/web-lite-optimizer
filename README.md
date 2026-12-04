@@ -1,6 +1,6 @@
 # Web Lite Optimizer
 
-Extensión modular de navegador (Manifest V3) escrita en **Vanilla HTML/CSS/JS** sin dependencias externas, diseñada para reducir el consumo de RAM, GPU y CPU al usar aplicaciones web pesadas en equipos modestos (2–4 GB de RAM, procesadores Celeron/Atom).
+Extensión modular de navegador (Manifest V3) escrita en **Vanilla HTML/CSS/JS** sin dependencias externas, diseñada para reducir el consumo de RAM, GPU y CPU al usar aplicaciones web pesadas en equipos modestos o con recursos limitados.
 
 No pretende reemplazar a un bloqueador de anuncios o rastreadores como uBlock Origin: se enfoca en redirecciones ligeras, control de renderizado CSS, limpieza de bloatware visual y bloqueo de reproducción automática de medios.
 
@@ -34,7 +34,7 @@ No pretende reemplazar a un bloqueador de anuncios o rastreadores como uBlock Or
 
 Esta extensión **no hace milagros** ni puede acelerar el hardware físico:
 
-- **Tiempos de carga inicial:** plataformas como Facebook, X, Instagram, Pinterest o TikTok son SPAs pesadas construidas sobre React/MSE. Aunque tengas fibra óptica, el parseo inicial de su JavaScript y la decodificación de decenas de imágenes/vídeos siguen dependiendo de tu CPU y RAM.
+- **Tiempos de carga inicial:** plataformas como Facebook, X, Instagram, Pinterest o TikTok son SPAs pesadas construidas sobre React/MSE. Aunque tengas buen internet, el parseo inicial de su JavaScript y la decodificación de decenas de imágenes/vídeos siguen dependiendo de tu CPU y RAM.
 - **No sustituye a uBlock Origin:** el enfoque aquí es reducir carga de renderizado (blur, animaciones, capas GPU), autoplay de medios y bloatware visual; para bloqueo general de anuncios y rastreadores conviene seguir usando uBlock Origin.
 - **Cambios frecuentes de interfaz:** las redes sociales modifican su estructura HTML/CSS con frecuencia, por lo que algún selector de limpieza visual puede requerir ajustes futuros.
 

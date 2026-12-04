@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Web Lite Optimizer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "Kenny Waddell",
   "homepage_url": "https://github.com/KennyWaddell/",
-  "description": "Suite modular ultraligera para mejorar el rendimiento de aplicaciones web pesadas en equipos con pocos recursos.",
+  "description": "Suite modular ultraligera para mejorar el rendimiento de aplicaciones web pesadas en equipos con pocos recursos. Hecha con cariño por Kenny Waddell.",
   "permissions": [
     "storage",
     "declarativeNetRequest",
