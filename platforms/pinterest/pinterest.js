@@ -3,42 +3,97 @@
   const DARK_CLASS = "wlo-pinterest-dark";
   const CLOSEUP_BTN_ID = "wlo-closeup-dl-btn";
   const HOVER_BTN_ID = "wlo-hover-dl-btn";
+  const PIN_HOST_CLASS = "wlo-pin-host";
+  const PIN_IMG_HOST_RE = /(?:^|\.)pinimg\.com$/i;
+  const { create, readBool } = window.WloMediaGuard;
+  const resetTimers = new WeakMap();
+
+  function isValidPinImgUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") return false;
+    try {
+      const parsed = new URL(rawUrl);
+      return (
+        parsed.protocol === "https:" &&
+        parsed.username === "" &&
+        parsed.password === "" &&
+        PIN_IMG_HOST_RE.test(parsed.hostname)
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  function pickBestFromSrcset(srcset) {
+    if (!srcset || typeof srcset !== "string") return null;
+    let bestUrl = null;
+    let bestScore = -1;
+
+    for (const candidate of srcset.split(",")) {
+      const parts = candidate.trim().split(/\s+/);
+      const url = parts[0];
+      if (!isValidPinImgUrl(url)) continue;
+
+      const descriptor = (parts[1] || "1x").toLowerCase();
+      let weight = 1;
+      if (/^[\d.]+[wx]$/.test(descriptor)) {
+        const num = parseFloat(descriptor);
+        if (Number.isFinite(num)) {
+          weight = descriptor.endsWith("w") ? num : num * 1000;
+        }
+      }
+      if (weight > bestScore) {
+        bestScore = weight;
+        bestUrl = url;
+      }
+    }
+    return bestUrl;
+  }
 
   function pickBestImageUrl(container) {
     if (!container) return null;
-    const imgs = [...container.querySelectorAll('img[src*="pinimg.com"]')].filter(
-      (img) => !img.src.includes("75x75") && !img.src.includes("30x30")
-    );
+    const imgs = [...container.querySelectorAll("img")].filter((img) => {
+      const src = img.currentSrc || img.src || "";
+      return isValidPinImgUrl(src) && !src.includes("75x75") && !src.includes("30x30");
+    });
     if (imgs.length === 0) return null;
 
     imgs.sort((a, b) => (b.naturalWidth || b.width || 0) - (a.naturalWidth || a.width || 0));
     const best = imgs[0];
-    if (best.srcset) {
-      const parts = best.srcset
-        .split(",")
-        .map((p) => p.trim().split(/\s+/))
-        .filter((pair) => pair[0] && pair[0].startsWith("https://"));
-      if (parts.length > 0) {
-        return parts[parts.length - 1][0];
-      }
-    }
-    return best.currentSrc || best.src || null;
+    return pickBestFromSrcset(best.srcset) || best.currentSrc || best.src || null;
   }
 
   function triggerDownload(url, btn) {
-    if (!url) return;
-    const orig = btn.textContent;
+    if (!url || btn.dataset.wloBusy === "1") return;
+    if (!btn.dataset.wloLabel) {
+      btn.dataset.wloLabel = btn.textContent;
+    }
+    const prevTimer = resetTimers.get(btn);
+    if (prevTimer) clearTimeout(prevTimer);
+
+    btn.dataset.wloBusy = "1";
     btn.textContent = "Descargando...";
-    chrome.runtime.sendMessage({ type: "wloDownloadImage", url }, (resp) => {
-      if (chrome.runtime.lastError || !resp || !resp.ok) {
-        btn.textContent = "Error";
-      } else {
-        btn.textContent = "Listo";
-      }
-      setTimeout(() => {
-        btn.textContent = orig;
+
+    const finish = (label) => {
+      delete btn.dataset.wloBusy;
+      btn.textContent = label;
+      const timer = setTimeout(() => {
+        resetTimers.delete(btn);
+        btn.textContent = btn.dataset.wloLabel;
       }, 1400);
-    });
+      resetTimers.set(btn, timer);
+    };
+
+    try {
+      chrome.runtime.sendMessage({ type: "wloDownloadImage", url }, (resp) => {
+        if (chrome.runtime.lastError || !resp || !resp.ok) {
+          finish("Error");
+        } else {
+          finish("Listo");
+        }
+      });
+    } catch {
+      finish("Error");
+    }
   }
 
   function ensureCloseupDownloadButton() {
@@ -50,6 +105,7 @@
     btn.type = "button";
     btn.className = "wlo-pin-dl-btn";
     btn.textContent = "↓ Descargar";
+    btn.dataset.wloLabel = "↓ Descargar";
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -63,10 +119,21 @@
   let hoverBtn = null;
   let activePin = null;
 
+  function clearHoverButton() {
+    if (hoverBtn && hoverBtn.parentNode) {
+      hoverBtn.remove();
+    }
+    if (activePin) {
+      activePin.classList.remove(PIN_HOST_CLASS);
+      activePin = null;
+    }
+  }
+
   function mountHoverDownloadButton(pin) {
     if (!pin || pin === activePin) return;
     if (!pickBestImageUrl(pin)) return;
 
+    clearHoverButton();
     activePin = pin;
     if (!hoverBtn) {
       hoverBtn = document.createElement("button");
@@ -74,6 +141,7 @@
       hoverBtn.type = "button";
       hoverBtn.className = "wlo-pin-dl-btn wlo-pin-dl-floating";
       hoverBtn.textContent = "↓";
+      hoverBtn.dataset.wloLabel = "↓";
       hoverBtn.title = "Descargar imagen";
       hoverBtn.addEventListener("click", (e) => {
         e.preventDefault();
@@ -83,7 +151,7 @@
     }
 
     if (getComputedStyle(pin).position === "static") {
-      pin.style.position = "relative";
+      pin.classList.add(PIN_HOST_CLASS);
     }
     pin.appendChild(hoverBtn);
   }
@@ -97,14 +165,13 @@
       if (pin) {
         mountHoverDownloadButton(pin);
       } else if (hoverBtn && hoverBtn.parentNode && !target.closest(`#${HOVER_BTN_ID}`)) {
-        hoverBtn.remove();
-        activePin = null;
+        clearHoverButton();
       }
     },
     true
   );
 
-  const guard = window.WloMediaGuard.create({
+  const guard = create({
     onAddedNodes(nodes) {
       for (const node of nodes) {
         if (
@@ -119,9 +186,9 @@
   });
 
   chrome.storage.local.get(["pinterestLiteMode", "pinterestDarkMode", "pinterestPauseVideo"], (data) => {
-    const lite = typeof data.pinterestLiteMode === "boolean" ? data.pinterestLiteMode : true;
-    const dark = typeof data.pinterestDarkMode === "boolean" ? data.pinterestDarkMode : true;
-    const pauseVideo = typeof data.pinterestPauseVideo === "boolean" ? data.pinterestPauseVideo : true;
+    const lite = readBool(data.pinterestLiteMode, true);
+    const dark = readBool(data.pinterestDarkMode, true);
+    const pauseVideo = readBool(data.pinterestPauseVideo, true);
 
     document.documentElement.classList.toggle(LITE_CLASS, lite);
     document.documentElement.classList.toggle(DARK_CLASS, dark);
@@ -139,15 +206,15 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (Object.prototype.hasOwnProperty.call(changes, "pinterestLiteMode")) {
-      const lite = Boolean(changes.pinterestLiteMode.newValue);
+      const lite = readBool(changes.pinterestLiteMode.newValue, true);
       document.documentElement.classList.toggle(LITE_CLASS, lite);
       guard.setLite(lite);
     }
     if (Object.prototype.hasOwnProperty.call(changes, "pinterestDarkMode")) {
-      document.documentElement.classList.toggle(DARK_CLASS, Boolean(changes.pinterestDarkMode.newValue));
+      document.documentElement.classList.toggle(DARK_CLASS, readBool(changes.pinterestDarkMode.newValue, true));
     }
     if (Object.prototype.hasOwnProperty.call(changes, "pinterestPauseVideo")) {
-      guard.setPauseVideo(Boolean(changes.pinterestPauseVideo.newValue));
+      guard.setPauseVideo(readBool(changes.pinterestPauseVideo.newValue, true));
     }
   });
 })();

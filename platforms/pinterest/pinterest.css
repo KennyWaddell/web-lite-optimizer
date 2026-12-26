@@ -132,3 +132,7 @@ html.wlo-pinterest-dark a {
   left: 8px;
   z-index: 50;
 }
+
+.wlo-pin-host {
+  position: relative !important;
+}

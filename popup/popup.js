@@ -22,14 +22,18 @@ const SETTINGS_MAP = [
   { id: "toggle-tiktok-video", key: "tiktokPauseVideo", defaultVal: true }
 ];
 
+let statusTimer = null;
+
 function showStatus(text) {
   const statusEl = document.getElementById("status-msg");
   if (!statusEl) return;
   statusEl.textContent = text;
-  setTimeout(() => {
-    if (statusEl.textContent === text) {
-      statusEl.textContent = "";
-    }
+  if (statusTimer !== null) {
+    clearTimeout(statusTimer);
+  }
+  statusTimer = setTimeout(() => {
+    statusTimer = null;
+    statusEl.textContent = "";
   }, 1200);
 }
 
@@ -51,10 +55,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     checkbox.checked = currentVal;
 
     checkbox.addEventListener("change", async () => {
+      const nextVal = checkbox.checked;
       try {
-        await chrome.storage.local.set({ [item.key]: checkbox.checked });
+        await chrome.storage.local.set({ [item.key]: nextVal });
         showStatus("Guardado");
       } catch {
+        checkbox.checked = !nextVal;
         showStatus("Error al guardar");
       }
     });

@@ -1,12 +1,13 @@
 (() => {
   const LITE_CLASS = "wlo-tiktok-lite";
   const CLEAN_CLASS = "wlo-tiktok-clean";
-  const guard = window.WloMediaGuard.create({ preloadNone: true });
+  const { create, readBool } = window.WloMediaGuard;
+  const guard = create({ preloadNone: true });
 
   chrome.storage.local.get(["tiktokLiteMode", "tiktokCleanUi", "tiktokPauseVideo"], (data) => {
-    const lite = typeof data.tiktokLiteMode === "boolean" ? data.tiktokLiteMode : true;
-    const clean = typeof data.tiktokCleanUi === "boolean" ? data.tiktokCleanUi : true;
-    const pauseVideo = typeof data.tiktokPauseVideo === "boolean" ? data.tiktokPauseVideo : true;
+    const lite = readBool(data.tiktokLiteMode, true);
+    const clean = readBool(data.tiktokCleanUi, true);
+    const pauseVideo = readBool(data.tiktokPauseVideo, true);
 
     document.documentElement.classList.toggle(LITE_CLASS, lite);
     document.documentElement.classList.toggle(CLEAN_CLASS, clean);
@@ -24,15 +25,15 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (Object.prototype.hasOwnProperty.call(changes, "tiktokLiteMode")) {
-      const lite = Boolean(changes.tiktokLiteMode.newValue);
+      const lite = readBool(changes.tiktokLiteMode.newValue, true);
       document.documentElement.classList.toggle(LITE_CLASS, lite);
       guard.setLite(lite);
     }
     if (Object.prototype.hasOwnProperty.call(changes, "tiktokCleanUi")) {
-      document.documentElement.classList.toggle(CLEAN_CLASS, Boolean(changes.tiktokCleanUi.newValue));
+      document.documentElement.classList.toggle(CLEAN_CLASS, readBool(changes.tiktokCleanUi.newValue, true));
     }
     if (Object.prototype.hasOwnProperty.call(changes, "tiktokPauseVideo")) {
-      guard.setPauseVideo(Boolean(changes.tiktokPauseVideo.newValue));
+      guard.setPauseVideo(readBool(changes.tiktokPauseVideo.newValue, true));
     }
   });
 })();

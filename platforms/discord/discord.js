@@ -5,16 +5,24 @@
   let liteEnabled = true;
   let cleanEnabled = true;
 
+  const { create, readBool } = window.WloMediaGuard;
+  const STATIC_ASSET_PATH_RE = /^\/(?:emojis|avatars|icons|banners|splashes|guilds\/\d+\/(?:avatars|banners|users))/i;
+
   function stripAnimatedParam(rawSrc) {
     if (!rawSrc || (!rawSrc.includes("animated=true") && !rawSrc.includes(".gif"))) return null;
     try {
       const url = new URL(rawSrc);
       if (url.hostname === "cdn.discordapp.com" || url.hostname === "media.discordapp.net") {
-        url.searchParams.delete("animated");
-        if (/\.(?:webp|gif)$/i.test(url.pathname)) {
-          url.pathname = url.pathname.replace(/\.(?:webp|gif)$/i, ".png");
+        let changed = false;
+        if (url.searchParams.get("animated") === "true") {
+          url.searchParams.delete("animated");
+          changed = true;
         }
-        return url.toString();
+        if (STATIC_ASSET_PATH_RE.test(url.pathname) && /\.(?:webp|gif)$/i.test(url.pathname)) {
+          url.pathname = url.pathname.replace(/\.(?:webp|gif)$/i, ".png");
+          changed = true;
+        }
+        return changed ? url.toString() : null;
       }
     } catch {
       return null;
@@ -22,7 +30,7 @@
     return null;
   }
 
-  const guard = window.WloMediaGuard.create({
+  const guard = create({
     onImage(img) {
       const staticUrl = stripAnimatedParam(img.src);
       if (staticUrl) {
@@ -42,9 +50,9 @@
   classGuard.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
   chrome.storage.local.get(["discordLiteMode", "discordCleanUi", "discordPauseVideo"], (data) => {
-    liteEnabled = typeof data.discordLiteMode === "boolean" ? data.discordLiteMode : true;
-    cleanEnabled = typeof data.discordCleanUi === "boolean" ? data.discordCleanUi : true;
-    const pauseVideo = typeof data.discordPauseVideo === "boolean" ? data.discordPauseVideo : true;
+    liteEnabled = readBool(data.discordLiteMode, true);
+    cleanEnabled = readBool(data.discordCleanUi, true);
+    const pauseVideo = readBool(data.discordPauseVideo, true);
 
     document.documentElement.classList.toggle(LITE_CLASS, liteEnabled);
     document.documentElement.classList.toggle(CLEAN_CLASS, cleanEnabled);
@@ -62,16 +70,16 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (Object.prototype.hasOwnProperty.call(changes, "discordLiteMode")) {
-      liteEnabled = Boolean(changes.discordLiteMode.newValue);
+      liteEnabled = readBool(changes.discordLiteMode.newValue, true);
       document.documentElement.classList.toggle(LITE_CLASS, liteEnabled);
       guard.setLite(liteEnabled);
     }
     if (Object.prototype.hasOwnProperty.call(changes, "discordCleanUi")) {
-      cleanEnabled = Boolean(changes.discordCleanUi.newValue);
+      cleanEnabled = readBool(changes.discordCleanUi.newValue, true);
       document.documentElement.classList.toggle(CLEAN_CLASS, cleanEnabled);
     }
     if (Object.prototype.hasOwnProperty.call(changes, "discordPauseVideo")) {
-      guard.setPauseVideo(Boolean(changes.discordPauseVideo.newValue));
+      guard.setPauseVideo(readBool(changes.discordPauseVideo.newValue, true));
     }
   });
 })();

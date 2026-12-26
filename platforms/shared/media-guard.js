@@ -1,4 +1,8 @@
 (() => {
+  function readBool(value, fallback = true) {
+    return typeof value === "boolean" ? value : fallback;
+  }
+
   /**
    * Crea un controlador ligero compartido para imágenes lazy y bloqueo de autoplay en vídeos.
    * @param {Object} options
@@ -71,11 +75,21 @@
       }
     }
 
+    const STOP_BOUNDARY_SELECTOR = 'article, main, section, [role="article"], [role="main"], [role="feed"]';
+
     function findPlayerContainer(target) {
+      if (!target || target.nodeType !== Node.ELEMENT_NODE) return null;
+      const anchor = target.closest ? target.closest("a[href]") : null;
+      if (anchor && !anchor.querySelector("video")) return null;
+
       let node = target;
       for (let i = 0; i < 6 && node && node !== document.body; i++) {
-        if (node.tagName === "VIDEO" || (node.querySelector && node.querySelector("video"))) {
-          return node;
+        if (node.tagName === "VIDEO") return node;
+        if (node.matches && node.matches(STOP_BOUNDARY_SELECTOR)) return null;
+        if (node.querySelectorAll) {
+          const videos = node.querySelectorAll("video");
+          if (videos.length === 1) return node;
+          if (videos.length > 1) return null;
         }
         node = node.parentElement;
       }
@@ -83,7 +97,7 @@
     }
 
     function allowVideoFromEvent(event) {
-      if (!pauseVideoEnabled) return;
+      if (!pauseVideoEnabled || event.button !== 0) return;
       const playerBox = findPlayerContainer(event.target);
       if (!playerBox) return;
 
@@ -109,16 +123,17 @@
     );
 
     const domObserver = new MutationObserver((mutations) => {
-      const added = [];
+      if (!liteEnabled && !pauseVideoEnabled && !onAddedNodes) return;
+      const added = onAddedNodes ? [] : null;
       for (const m of mutations) {
         for (const node of m.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE) {
             scan(node);
-            added.push(node);
+            if (added) added.push(node);
           }
         }
       }
-      if (onAddedNodes && added.length > 0) {
+      if (added && added.length > 0) {
         onAddedNodes(added);
       }
     });
@@ -144,5 +159,5 @@
     };
   }
 
-  window.WloMediaGuard = { create: createMediaGuard };
+  window.WloMediaGuard = { create: createMediaGuard, readBool };
 })();

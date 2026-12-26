@@ -24,6 +24,23 @@ const DEFAULT_SETTINGS = {
 
 const EXCLUDED_REDDIT_RE = /^\/(?:login|register|account|oauth|media|gallery|poll|chat|appeals|settings|submit|r\/[^/]+\/s)(?:\/|$)/i;
 const ALLOWED_PIN_DOWNLOAD_HOST_RE = /(?:^|\.)pinimg\.com$/i;
+const ALLOWED_PIN_SENDER_HOST_RE = /(?:^|\.)pinterest\.com$/i;
+
+function readBoolean(value, fallback = true) {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+function isAllowedPinterestSender(sender) {
+  if (!sender || sender.id !== chrome.runtime.id) return false;
+  const senderUrl = sender.url || sender.tab?.url;
+  if (typeof senderUrl !== "string") return false;
+  try {
+    const parsed = new URL(senderUrl);
+    return parsed.protocol === "https:" && ALLOWED_PIN_SENDER_HOST_RE.test(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Sincroniza el estado del ruleset de redirección de Reddit con storage.
@@ -43,8 +60,12 @@ async function syncRedditRuleset(enabled) {
 
 chrome.runtime.onInstalled.addListener(async () => {
   try {
-    const stored = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
-    const merged = { ...DEFAULT_SETTINGS, ...stored };
+    const keys = Object.keys(DEFAULT_SETTINGS);
+    const stored = await chrome.storage.local.get(keys);
+    const merged = {};
+    for (const key of keys) {
+      merged[key] = readBoolean(stored[key], DEFAULT_SETTINGS[key]);
+    }
     await chrome.storage.local.set(merged);
     await syncRedditRuleset(merged.redditRedirect);
   } catch (err) {
@@ -55,7 +76,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") return;
   if (Object.prototype.hasOwnProperty.call(changes, "redditRedirect")) {
-    syncRedditRuleset(changes.redditRedirect.newValue);
+    syncRedditRuleset(readBoolean(changes.redditRedirect.newValue, DEFAULT_SETTINGS.redditRedirect));
   }
 });
 
@@ -81,7 +102,7 @@ async function handleRedditNavigation(details) {
 
   try {
     const stored = await chrome.storage.local.get(["redditRedirect"]);
-    const enabled = typeof stored.redditRedirect === "boolean" ? stored.redditRedirect : true;
+    const enabled = readBoolean(stored.redditRedirect, DEFAULT_SETTINGS.redditRedirect);
     if (!enabled) return;
 
     url.hostname = "old.reddit.com";
@@ -94,21 +115,32 @@ async function handleRedditNavigation(details) {
 chrome.webNavigation.onBeforeNavigate.addListener(handleRedditNavigation, REDDIT_NAV_FILTER);
 chrome.webNavigation.onHistoryStateUpdated.addListener(handleRedditNavigation, REDDIT_NAV_FILTER);
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || message.type !== "wloDownloadImage" || typeof message.url !== "string") {
+    return false;
+  }
+
+  if (!isAllowedPinterestSender(sender)) {
+    sendResponse({ ok: false, error: "Origen no autorizado" });
     return false;
   }
 
   try {
     const parsed = new URL(message.url);
-    if (parsed.protocol !== "https:" || !ALLOWED_PIN_DOWNLOAD_HOST_RE.test(parsed.hostname)) {
+    if (
+      parsed.protocol !== "https:" ||
+      parsed.username !== "" ||
+      parsed.password !== "" ||
+      !ALLOWED_PIN_DOWNLOAD_HOST_RE.test(parsed.hostname)
+    ) {
       sendResponse({ ok: false, error: "URL no permitida" });
       return false;
     }
 
     chrome.downloads.download({ url: parsed.toString() }, (downloadId) => {
       if (chrome.runtime.lastError) {
-        sendResponse({ ok: false, error: chrome.runtime.lastError.message });
+        console.error("[WLO] Error en descarga:", chrome.runtime.lastError.message);
+        sendResponse({ ok: false, error: "Error de descarga" });
       } else {
         sendResponse({ ok: true, downloadId });
       }

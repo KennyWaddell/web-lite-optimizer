@@ -13,6 +13,11 @@
 
   let redirectEnabled = true;
   let darkEnabled = true;
+  let lastLightboxTrigger = null;
+
+  function readBool(value, fallback = true) {
+    return typeof value === "boolean" ? value : fallback;
+  }
 
   function syncSubredditStylesheet(disableCustom) {
     const sheets = document.querySelectorAll(
@@ -109,6 +114,8 @@
     btn.textContent = "Copiar www";
     btn.title = "Copiar enlace como www.reddit.com";
 
+    let copyResetTimer = null;
+
     btn.addEventListener("click", async () => {
       const cleanUrl = buildCleanUrl(window.location.href);
       try {
@@ -117,7 +124,9 @@
       } catch {
         btn.textContent = "Error";
       }
-      setTimeout(() => {
+      if (copyResetTimer !== null) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyResetTimer = null;
         btn.textContent = "Copiar www";
       }, 1500);
     });
@@ -154,18 +163,24 @@
     }
   }
 
-  function closeLightbox() {
+  function closeLightbox(restoreFocus = true) {
     document.documentElement.classList.remove("wlo-lightbox-open");
     const box = document.getElementById(LIGHTBOX_ID);
-    if (!box) return;
-
-    const placeholder = document.querySelector(".wlo-video-placeholder");
-    const movedPlayer = box.querySelector(".wlo-video-wrap > *");
-    if (placeholder && movedPlayer && placeholder.parentNode) {
-      placeholder.parentNode.replaceChild(movedPlayer, placeholder);
+    if (box) {
+      const placeholder = document.querySelector(".wlo-video-placeholder");
+      const movedPlayer = box.querySelector(".wlo-video-wrap > *");
+      if (placeholder && movedPlayer && placeholder.parentNode) {
+        placeholder.parentNode.replaceChild(movedPlayer, placeholder);
+      }
+      box.remove();
     }
 
-    box.remove();
+    if (restoreFocus && lastLightboxTrigger && lastLightboxTrigger.isConnected) {
+      lastLightboxTrigger.focus();
+    }
+    if (restoreFocus) {
+      lastLightboxTrigger = null;
+    }
   }
 
   function createToolBtn(label, title, onClick) {
@@ -180,9 +195,59 @@
     return btn;
   }
 
+  function createLightboxShell({ ariaLabel, onWheelDelta, shouldCloseStage }) {
+    const overlay = document.createElement("div");
+    overlay.id = LIGHTBOX_ID;
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", ariaLabel);
+
+    const toolbar = document.createElement("div");
+    toolbar.id = "wlo-lightbox-toolbar";
+    toolbar.addEventListener("click", (e) => e.stopPropagation());
+
+    const stage = document.createElement("div");
+    stage.id = "wlo-lightbox-stage";
+
+    const info = document.createElement("span");
+    info.id = "wlo-lightbox-info";
+
+    overlay.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onWheelDelta(e.deltaY < 0 ? 0.15 : -0.15);
+      },
+      { passive: false, capture: true }
+    );
+
+    const closeBtn = createToolBtn("×", "Cerrar (Esc)", closeLightbox);
+    closeBtn.id = "wlo-lightbox-close";
+
+    stage.addEventListener("click", (e) => {
+      if (shouldCloseStage && !shouldCloseStage()) return;
+      if (e.target === stage) closeLightbox();
+    });
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeLightbox();
+    });
+
+    const mount = () => {
+      overlay.appendChild(toolbar);
+      overlay.appendChild(closeBtn);
+      overlay.appendChild(stage);
+      document.documentElement.classList.add("wlo-lightbox-open");
+      document.body.appendChild(overlay);
+      closeBtn.focus();
+    };
+
+    return { toolbar, stage, info, mount };
+  }
+
   function openLightbox(images) {
     if (!images || images.length === 0) return;
-    closeLightbox();
+    closeLightbox(false);
 
     let index = 0;
     let zoomScale = 1;
@@ -193,24 +258,9 @@
     let startX = 0;
     let startY = 0;
 
-    const overlay = document.createElement("div");
-    overlay.id = LIGHTBOX_ID;
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-
-    const toolbar = document.createElement("div");
-    toolbar.id = "wlo-lightbox-toolbar";
-    toolbar.addEventListener("click", (e) => e.stopPropagation());
-
-    const stage = document.createElement("div");
-    stage.id = "wlo-lightbox-stage";
-
     const img = document.createElement("img");
     img.alt = "Vista ampliada";
     img.draggable = false;
-
-    const info = document.createElement("span");
-    info.id = "wlo-lightbox-info";
 
     const applyTransform = () => {
       const zoomed = zoomScale > 1.01;
@@ -242,6 +292,11 @@
       applyTransform();
     };
 
+    const { toolbar, stage, info, mount } = createLightboxShell({
+      ariaLabel: "Visor de imágenes",
+      onWheelDelta: (delta) => setZoom(zoomScale + delta)
+    });
+
     img.addEventListener("load", applyTransform);
 
     img.addEventListener("pointerdown", (e) => {
@@ -253,7 +308,11 @@
       startX = e.clientX - panX;
       startY = e.clientY - panY;
       stage.classList.add("is-dragging");
-      img.setPointerCapture(e.pointerId);
+      try {
+        img.setPointerCapture(e.pointerId);
+      } catch {
+        // El puntero puede haber terminado antes de capturar
+      }
     });
 
     img.addEventListener("pointermove", (e) => {
@@ -272,8 +331,12 @@
       if (!isDragging) return;
       isDragging = false;
       stage.classList.remove("is-dragging");
-      if (img.hasPointerCapture(e.pointerId)) {
-        img.releasePointerCapture(e.pointerId);
+      try {
+        if (img.hasPointerCapture(e.pointerId)) {
+          img.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignorar si la captura ya no está activa
       }
     };
 
@@ -289,17 +352,6 @@
       setZoom(zoomScale > 1.01 ? 1 : 2);
     });
 
-    overlay.addEventListener(
-      "wheel",
-      (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const delta = e.deltaY < 0 ? 0.15 : -0.15;
-        setZoom(zoomScale + delta);
-      },
-      { passive: false, capture: true }
-    );
-
     if (images.length > 1) {
       toolbar.appendChild(createToolBtn("‹", "Imagen anterior", () => showImage(index - 1)));
       toolbar.appendChild(createToolBtn("›", "Siguiente imagen", () => showImage(index + 1)));
@@ -311,28 +363,14 @@
     toolbar.appendChild(createToolBtn("+", "Acercar", () => setZoom(zoomScale + 0.25)));
     toolbar.appendChild(info);
 
-    const closeBtn = createToolBtn("×", "Cerrar (Esc)", closeLightbox);
-    closeBtn.id = "wlo-lightbox-close";
-
     stage.appendChild(img);
-    stage.addEventListener("click", (e) => {
-      if (e.target === stage) closeLightbox();
-    });
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closeLightbox();
-    });
-    overlay.appendChild(toolbar);
-    overlay.appendChild(closeBtn);
-    overlay.appendChild(stage);
-    document.documentElement.classList.add("wlo-lightbox-open");
-    document.body.appendChild(overlay);
-
+    mount();
     showImage(0);
   }
 
   function openVideoLightbox(playerEl) {
     if (!playerEl || !playerEl.parentNode) return;
-    closeLightbox();
+    closeLightbox(false);
 
     let zoomScale = 1;
     let panX = 0;
@@ -346,24 +384,9 @@
     placeholder.className = "wlo-video-placeholder";
     playerEl.parentNode.replaceChild(placeholder, playerEl);
 
-    const overlay = document.createElement("div");
-    overlay.id = LIGHTBOX_ID;
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-
-    const toolbar = document.createElement("div");
-    toolbar.id = "wlo-lightbox-toolbar";
-    toolbar.addEventListener("click", (e) => e.stopPropagation());
-
-    const stage = document.createElement("div");
-    stage.id = "wlo-lightbox-stage";
-
     const wrap = document.createElement("div");
     wrap.className = "wlo-video-wrap";
     wrap.appendChild(playerEl);
-
-    const info = document.createElement("span");
-    info.id = "wlo-lightbox-info";
 
     const applyTransform = () => {
       const zoomed = zoomScale > 1.01;
@@ -389,6 +412,18 @@
       applyTransform();
     };
 
+    const { toolbar, stage, info, mount } = createLightboxShell({
+      ariaLabel: "Visor de vídeo",
+      onWheelDelta: (delta) => setZoom(zoomScale + delta),
+      shouldCloseStage: () => {
+        if (didDrag) {
+          didDrag = false;
+          return false;
+        }
+        return true;
+      }
+    });
+
     stage.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       if (e.target && e.target.closest && e.target.closest("button, input, a, [role='slider']")) return;
@@ -405,7 +440,11 @@
       if (!didDrag && (Math.abs(nextX - panX) > 4 || Math.abs(nextY - panY) > 4)) {
         didDrag = true;
         stage.classList.add("is-dragging");
-        stage.setPointerCapture(e.pointerId);
+        try {
+          stage.setPointerCapture(e.pointerId);
+        } catch {
+          // El puntero puede haber terminado antes de capturar
+        }
       }
       if (!didDrag) return;
       panX = nextX;
@@ -417,24 +456,17 @@
       if (!isDragging) return;
       isDragging = false;
       stage.classList.remove("is-dragging");
-      if (stage.hasPointerCapture(e.pointerId)) {
-        stage.releasePointerCapture(e.pointerId);
+      try {
+        if (stage.hasPointerCapture(e.pointerId)) {
+          stage.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignorar si la captura ya no está activa
       }
     };
 
     stage.addEventListener("pointerup", endDrag);
     stage.addEventListener("pointercancel", endDrag);
-
-    overlay.addEventListener(
-      "wheel",
-      (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const delta = e.deltaY < 0 ? 0.15 : -0.15;
-        setZoom(zoomScale + delta);
-      },
-      { passive: false, capture: true }
-    );
 
     toolbar.appendChild(createToolBtn("−", "Alejar", () => setZoom(zoomScale - 0.25)));
     toolbar.appendChild(createToolBtn("Ajustar", "Ajustar y centrar", () => setZoom(1, true)));
@@ -442,26 +474,8 @@
     toolbar.appendChild(createToolBtn("+", "Acercar", () => setZoom(zoomScale + 0.25)));
     toolbar.appendChild(info);
 
-    const closeBtn = createToolBtn("×", "Cerrar (Esc)", closeLightbox);
-    closeBtn.id = "wlo-lightbox-close";
-
     stage.appendChild(wrap);
-    stage.addEventListener("click", (e) => {
-      if (didDrag) {
-        didDrag = false;
-        return;
-      }
-      if (e.target === stage) closeLightbox();
-    });
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closeLightbox();
-    });
-    overlay.appendChild(toolbar);
-    overlay.appendChild(closeBtn);
-    overlay.appendChild(stage);
-    document.documentElement.classList.add("wlo-lightbox-open");
-    document.body.appendChild(overlay);
-
+    mount();
     applyTransform();
   }
 
@@ -469,9 +483,10 @@
     return thing.querySelector(".media-preview-content.video-player, .reddit-video-player-root, .expando video");
   }
 
-  function expandAndOpenVideo(thing) {
+  function expandAndOpenVideo(thing, triggerBtn) {
     const existing = findVideoPlayer(thing);
     if (existing) {
+      lastLightboxTrigger = triggerBtn || null;
       openVideoLightbox(existing);
       return;
     }
@@ -481,8 +496,10 @@
 
     let attempts = 0;
     const pollPlayer = () => {
+      if (document.getElementById(LIGHTBOX_ID)) return;
       const player = findVideoPlayer(thing);
       if (player) {
+        lastLightboxTrigger = triggerBtn || null;
         openVideoLightbox(player);
         return;
       }
@@ -525,7 +542,10 @@
         btn.type = "button";
         btn.className = "wlo-expand-btn";
         btn.textContent = images.length > 1 ? `ampliar (${images.length})` : "ampliar";
-        btn.addEventListener("click", () => openLightbox(images));
+        btn.addEventListener("click", () => {
+          lastLightboxTrigger = btn;
+          openLightbox(images);
+        });
 
         li.appendChild(btn);
         buttonsList.appendChild(li);
@@ -537,7 +557,7 @@
         btn.type = "button";
         btn.className = "wlo-expand-btn";
         btn.textContent = "ampliar video";
-        btn.addEventListener("click", () => expandAndOpenVideo(thing));
+        btn.addEventListener("click", () => expandAndOpenVideo(thing, btn));
 
         li.appendChild(btn);
         buttonsList.appendChild(li);
@@ -581,9 +601,9 @@
   );
 
   chrome.storage.local.get(["redditRedirect", "redditDarkMode", "redditCleanCopy"], (data) => {
-    redirectEnabled = typeof data.redditRedirect === "boolean" ? data.redditRedirect : true;
-    const isDark = typeof data.redditDarkMode === "boolean" ? data.redditDarkMode : true;
-    const copyEnabled = typeof data.redditCleanCopy === "boolean" ? data.redditCleanCopy : true;
+    redirectEnabled = readBool(data.redditRedirect, true);
+    const isDark = readBool(data.redditDarkMode, true);
+    const copyEnabled = readBool(data.redditCleanCopy, true);
     applyDarkMode(isDark);
     syncCleanCopy(copyEnabled);
 
@@ -597,13 +617,13 @@
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (Object.prototype.hasOwnProperty.call(changes, "redditRedirect")) {
-      redirectEnabled = Boolean(changes.redditRedirect.newValue);
+      redirectEnabled = readBool(changes.redditRedirect.newValue, true);
     }
     if (Object.prototype.hasOwnProperty.call(changes, "redditDarkMode")) {
-      applyDarkMode(changes.redditDarkMode.newValue);
+      applyDarkMode(readBool(changes.redditDarkMode.newValue, true));
     }
     if (Object.prototype.hasOwnProperty.call(changes, "redditCleanCopy")) {
-      syncCleanCopy(Boolean(changes.redditCleanCopy.newValue));
+      syncCleanCopy(readBool(changes.redditCleanCopy.newValue, true));
     }
   });
 })();

@@ -70,6 +70,12 @@ h1 {
   text-decoration: underline;
 }
 
+.credits-row a:focus-visible,
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 2px;
+}
+
 .card {
   background-color: #202631;
   border: 1px solid #2d3748;
